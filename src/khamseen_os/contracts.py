@@ -14,6 +14,11 @@ _SECRET_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(gh[pousr]_[A-Za-z0-9_]{16,})"),
     re.compile(r"(AKIA[0-9A-Z]{16})"),
     re.compile(r"(xox[baprs]-[A-Za-z0-9\-]{10,})"),
+    # GitHub fine-grained personal access tokens.
+    re.compile(r"(github_pat_[A-Za-z0-9_]{22,})"),
+    # JWTs, bare or after "Bearer ": header and payload are base64url JSON, so both start "eyJ";
+    # the signature may be empty (alg "none").
+    re.compile(r"(eyJ[A-Za-z0-9_\-]{8,}\.eyJ[A-Za-z0-9_\-]{4,}\.[A-Za-z0-9_\-]*)"),
     re.compile(
         r"(?i)((?:api[_-]?key|secret|token|password|authorization)\s*[:=]\s*['\"]?)([^\s'\",;]{6,})"
     ),

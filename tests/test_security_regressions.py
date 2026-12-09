@@ -172,6 +172,60 @@ def test_t5_secret_exposure_redacted_across_contracts() -> None:
     )
     assert event.payload["authorization"] == "[REDACTED]"
 
+    # Fine-grained GitHub PATs and JWTs, built at runtime so validate_repo.py sees no literal token.
+    fake_pat = "github_pat_" + "11ABCDEFG0123456789_" + "abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRS"
+    fake_jwt = "eyJ" + "hbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" + ".eyJ" + "zdWIiOiJ1c2VyXzEyMyJ9" + ".c2lnbmF0dXJlX3ZhbHVl"
+    unsigned_jwt = "eyJ" + "hbGciOiJub25lIn0" + ".eyJ" + "zdWIiOiJ1c2VyXzEyMyJ9" + "."
+
+    result = ExecutionResult(
+        run_id="run_t5b",
+        task_id="task_t5",
+        correlation_id="corr_t5",
+        status=RunStatus.FAILED,
+        output_text=f"Cloned with {fake_pat}; upstream sent Bearer {fake_jwt}",
+        error_message=f"Unsigned session {unsigned_jwt} rejected",
+        raw_metadata={"note": f"header was Bearer {fake_jwt}"},
+    )
+    assert fake_pat not in result.output_text
+    assert fake_jwt not in result.output_text
+    assert "Bearer [REDACTED]" in result.output_text
+    assert unsigned_jwt not in (result.error_message or "")
+    assert fake_jwt not in str(result.raw_metadata)
+
+    ev = Evidence(
+        task_id="task_t5",
+        run_id="run_t5b",
+        kind=EvidenceKind.DETERMINISTIC_CHECK,
+        producer_id="checker_1",
+        producer_role="checker",
+        passed=False,
+        summary=f"Push with {fake_pat} failed",
+        details={"trace": f"Authorization: Bearer {fake_jwt}"},
+    )
+    assert fake_pat not in ev.summary
+    assert fake_jwt not in str(ev.details)
+
+    event = AuditEvent(
+        task_id="task_t5",
+        correlation_id="corr_t5",
+        event_type="run.failed",
+        stage=LifecycleStage.IMPLEMENT,
+        actor_id="agent_impl",
+        payload={"note": f"token {fake_pat} and session {fake_jwt}"},
+    )
+    assert fake_pat not in str(event.payload)
+    assert fake_jwt not in str(event.payload)
+
+    # Look-alikes stay readable.
+    plain = ExecutionResult(
+        run_id="run_t5c",
+        task_id="task_t5",
+        correlation_id="corr_t5",
+        status=RunStatus.SUCCEEDED,
+        output_text="See github_pat_docs and the eyJ prefix explained in docs/jwt.md",
+    )
+    assert plain.output_text == "See github_pat_docs and the eyJ prefix explained in docs/jwt.md"
+
 
 def test_t6_process_timeout_enforced() -> None:
     runtime = FakeRuntime(
