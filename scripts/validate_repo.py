@@ -188,17 +188,19 @@ def check_workflow_security() -> list[str]:
 
 def check_manifests() -> list[str]:
     errors: list[str] = []
-    manifest_path = _REPO_ROOT / "examples" / "engineering-loop" / "module-manifest.json"
     schema_path = _REPO_ROOT / "schemas" / "module-manifest.schema.json"
     if not schema_path.is_file():
         errors.append("Missing schemas/module-manifest.schema.json")
-    if not manifest_path.is_file():
-        errors.append("Missing examples/engineering-loop/module-manifest.json")
-        return errors
-    try:
-        load_and_validate_manifest(manifest_path)
-    except ManifestValidationError as exc:
-        errors.append(f"Example module manifest validation failed: {exc}")
+    for example in ("engineering-loop", "research-module"):
+        relative_path = Path("examples") / example / "module-manifest.json"
+        manifest_path = _REPO_ROOT / relative_path
+        if not manifest_path.is_file():
+            errors.append(f"Missing {relative_path.as_posix()}")
+            continue
+        try:
+            load_and_validate_manifest(manifest_path)
+        except ManifestValidationError as exc:
+            errors.append(f"{relative_path.as_posix()}: validation failed: {exc}")
     return errors
 
 

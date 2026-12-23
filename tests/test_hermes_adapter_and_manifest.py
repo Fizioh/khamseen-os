@@ -252,6 +252,18 @@ def test_hermes_wildcard_toolset_rejected_and_exit_130_maps_to_cancelled() -> No
     assert any(ev.kind == EvidenceKind.USAGE_REPORT for ev in int_res.evidence) is False
 
 
+def test_reference_research_manifest() -> None:
+    manifest_path = _REPO_ROOT / "examples" / "research-module" / "module-manifest.json"
+    manifest = load_and_validate_manifest(manifest_path)
+
+    assert manifest.id == "research"
+    assert manifest.chief_role == "research_chief"
+    assert {skill.id: skill.allowed_tools for skill in manifest.skills} == {
+        "literature_synthesizer": ("corpus.query", "citation.verify", "report.render"),
+        "methodology_reviewer": ("corpus.query", "citation.verify"),
+    }
+
+
 def test_reference_engineering_manifest_and_invalid_manifests() -> None:
     manifest_path = _REPO_ROOT / "examples" / "engineering-loop" / "module-manifest.json"
     manifest = load_and_validate_manifest(manifest_path)
