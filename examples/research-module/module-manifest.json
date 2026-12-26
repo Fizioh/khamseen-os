@@ -1,0 +1,34 @@
+{
+  "id": "research",
+  "version": "0.1.0",
+  "chief_role": "research_chief",
+  "capabilities": [
+    "literature.search",
+    "evidence.synthesize",
+    "review.methodology"
+  ],
+  "tools": [
+    "corpus.query",
+    "citation.verify",
+    "report.render"
+  ],
+  "data_scopes": [
+    "corpus:public_papers",
+    "notes:workspace"
+  ],
+  "approval_policy": "policies/research-default.json",
+  "skills": [
+    {
+      "id": "literature_synthesizer",
+      "capabilities": ["literature.search", "evidence.synthesize"],
+      "allowed_tools": ["corpus.query", "citation.verify", "report.render"],
+      "requires_human_approval": false
+    },
+    {
+      "id": "methodology_reviewer",
+      "capabilities": ["review.methodology"],
+      "allowed_tools": ["corpus.query", "citation.verify"],
+      "requires_human_approval": false
+    }
+  ]
+}

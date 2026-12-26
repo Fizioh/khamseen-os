@@ -28,7 +28,7 @@ This contract defines how domain modules declare **capabilities**, **skills**, a
   - `independent_pr_reviewer` → tools: `git.diff`, `pytest.execute`, `ruff.check` (no `git.commit` write tool)
   - `release_publisher` → tools: `git.diff`, `github.pr.create` (`requires_human_approval: true`)
 
-### 2. Research module (illustrative)
+### 2. Research module ([example manifest](../../examples/research-module/module-manifest.json))
 
 ```json
 {
